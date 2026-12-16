@@ -1,5 +1,6 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { PROVIDERS } from '@/lib/providers'
 
 interface Props {
@@ -18,15 +19,15 @@ export function ProviderPicker({ selected, onToggle }: Props) {
             type="button"
             onClick={() => onToggle(p.id)}
             aria-pressed={on}
-            className={`relative flex flex-col items-center gap-2 rounded-xl border p-3 transition text-center
-              ${on ? 'border-emerald-400 bg-emerald-400/10' : 'border-zinc-800 bg-zinc-900 hover:border-zinc-600 opacity-70 hover:opacity-100'}`}
+            className={`relative flex flex-col items-center gap-2 rounded-md border p-3 transition text-center
+              ${on ? 'border-accent bg-accent-soft' : 'border-border bg-surface hover:border-border-strong hover:bg-zinc-800/70'}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.icon} alt="" className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg" loading="lazy" />
-            <span className="text-xs sm:text-sm text-zinc-200 leading-tight">{p.name}</span>
+            <span className="text-xs sm:text-sm text-text-secondary leading-tight">{p.name}</span>
             {on && (
-              <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-400 text-black text-xs font-bold flex items-center justify-center">
-                ✓
+              <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-5 rounded-full bg-accent text-accent-ink flex items-center justify-center">
+                <Check className="size-3.5" strokeWidth={3} />
               </span>
             )}
           </button>

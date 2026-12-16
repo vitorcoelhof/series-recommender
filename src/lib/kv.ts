@@ -39,3 +39,11 @@ export async function kvSet(key: string, value: unknown): Promise<void> {
   }
   throw new Error('KV não configurado')
 }
+
+/** Incrementa um contador com expiração. Retorna null quando não há Redis. */
+export async function kvIncr(key: string, ttlSec: number): Promise<number | null> {
+  if (!redis) return null
+  const n = await redis.incr(key)
+  if (n === 1) await redis.expire(key, ttlSec)
+  return n
+}

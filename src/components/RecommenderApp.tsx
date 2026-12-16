@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, CircleAlert, Loader2, Tv } from 'lucide-react'
 import { recommendAction } from '@/app/actions/recommend'
 import { checkSeasonsAction } from '@/app/actions/seasons'
 import { useProfile } from '@/hooks/useProfile'
@@ -23,13 +24,14 @@ const LOADING_MSGS = [
 
 function Section({ n, title, aside, children }: { n: number; title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-4">
+    <section aria-labelledby={`step-${n}`} className="bg-surface/60 border border-border rounded-lg p-4 md:p-5 space-y-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-white">
-          <span className="w-6 h-6 rounded-full bg-white text-black text-xs font-bold flex items-center justify-center">{n}</span>
+        <h2 id={`step-${n}`} className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-text-primary">
+          <span aria-hidden="true" className="size-6 rounded-full bg-text-primary text-bg text-xs font-bold flex items-center justify-center">{n}</span>
+          <span className="sr-only">Passo {n}: </span>
           {title}
         </h2>
-        {aside && <span className="text-xs text-zinc-500 flex-shrink-0">{aside}</span>}
+        {aside && <span className="text-xs text-text-muted flex-shrink-0">{aside}</span>}
       </div>
       {children}
     </section>
@@ -166,16 +168,16 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
   }
 
   return (
-    <main className="min-h-screen px-4 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-5 pb-36">
+    <main className="min-h-screen px-4 md:px-6 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-6 pb-36">
       <header className="text-center space-y-2 mb-6">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">O que eu vejo agora?</h1>
-        <p className="text-zinc-400 text-sm sm:text-base">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">O que eu vejo agora?</h1>
+        <p className="text-text-muted text-sm sm:text-base">
           Marque seus streamings, monte sua lista e receba séries que você <em>realmente</em> consegue assistir.
         </p>
       </header>
 
       {!ready ? (
-        <div className="h-64 rounded-2xl bg-zinc-900/60 animate-pulse" />
+        <div role="status" className="h-64 rounded-lg bg-surface/60 animate-pulse motion-reduce:animate-none"><span className="sr-only">Carregando…</span></div>
       ) : (
         <>
           {profileSlug && (
@@ -188,7 +190,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
           </Section>
 
           <Section n={2} title="Séries que você já viu" aside={watched.length ? `${watched.length} na lista` : null}>
-            {seeding && <p className="text-xs text-emerald-300">Carregando sua lista salva...</p>}
+            {seeding && <p role="status" className="flex items-center gap-1.5 text-sm text-accent"><Loader2 aria-hidden="true" className="size-4 animate-spin" />Carregando sua lista salva...</p>}
             <WatchedShows
               watched={watched}
               onAdd={addWatched}
@@ -207,13 +209,20 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
             />
           </Section>
 
-          <div ref={resultsRef} className="scroll-mt-4 space-y-4 pt-2">
-            {error && <div className="p-4 bg-red-950/60 border border-red-900 rounded-xl text-red-300 text-sm">{error}</div>}
+          <section ref={resultsRef} aria-labelledby="results-title" aria-busy={loading} className="scroll-mt-4 space-y-4 pt-2">
+            {error && (
+              <div role="alert" className="flex items-start gap-2 p-4 bg-danger-soft border border-danger-text/40 rounded-md text-danger-text text-sm">
+                <CircleAlert aria-hidden="true" className="size-4 mt-0.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
             {(results.length > 0 || loading) && (
-              <h2 className="text-lg font-semibold text-white">📺 Para você assistir</h2>
+              <h2 id="results-title" className="flex items-center gap-2 text-lg font-semibold text-text-primary">
+                <Tv aria-hidden="true" className="size-5 text-text-secondary" /> Para você assistir
+              </h2>
             )}
-            {info && !loading && <p className="text-xs text-zinc-500">{info}</p>}
+            {info && !loading && <p role="status" className="text-sm text-text-muted">{info}</p>}
 
             <div className="grid gap-3 md:grid-cols-2">
               {results.map((item) => (
@@ -221,7 +230,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
               ))}
               {loading &&
                 Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex gap-4 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 animate-pulse">
+                  <div key={i} aria-hidden="true" className="flex gap-4 bg-surface border border-border rounded-lg p-4 animate-pulse motion-reduce:animate-none">
                     <div className="w-20 sm:w-28 aspect-[2/3] rounded-lg bg-zinc-800" />
                     <div className="flex-1 space-y-2 pt-1">
                       <div className="h-4 w-2/3 bg-zinc-800 rounded" />
@@ -232,33 +241,40 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
                   </div>
                 ))}
             </div>
-            {loading && <p className="text-center text-sm text-zinc-400">{LOADING_MSGS[loadingMsg]}</p>}
+            <p role="status" className={loading ? 'flex items-center justify-center gap-2 text-sm text-text-muted' : 'sr-only'}>
+              {loading && <><Loader2 aria-hidden="true" className="size-4 animate-spin" />{LOADING_MSGS[loadingMsg]}</>}
+              {!loading && results.length > 0 && `${results.length} recomendações prontas`}
+            </p>
 
             {results.length > 0 && !loading && (
               <button
                 type="button"
                 onClick={() => run(true)}
-                className="w-full py-3 rounded-xl border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500"
+                className="w-full min-h-11 py-3 rounded-md border border-border-strong text-sm text-text-secondary hover:border-zinc-500 hover:bg-zinc-800/70"
               >
                 Gerar mais sugestões
               </button>
             )}
-          </div>
+          </section>
         </>
       )}
 
       {/* CTA fixo */}
       {ready && (
-        <div className="pointer-events-none fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent pt-6 pb-4 px-4">
+        <div className="pointer-events-none fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] px-4">
           <div className="pointer-events-auto max-w-4xl mx-auto">
             <button
               type="button"
               disabled={!!blocker || loading}
               onClick={() => run(false)}
-              className="w-full py-3.5 rounded-xl bg-emerald-400 text-black font-semibold text-sm sm:text-base hover:bg-emerald-300 transition
-                disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed"
+              className="focus-ring-light w-full min-h-12 py-3.5 rounded-md bg-accent-strong text-accent-ink font-semibold text-base hover:bg-accent transition
+                flex items-center justify-center gap-2 disabled:bg-zinc-800 disabled:text-text-muted disabled:cursor-not-allowed"
             >
-              {loading ? 'Pensando...' : blocker ?? `Recomendar séries ${mode === 'some' ? `(base: ${validBasis.length})` : ''} →`}
+              {loading ? (
+                <><Loader2 aria-hidden="true" className="size-5 animate-spin" />Pensando...</>
+              ) : blocker ?? (
+                <>Recomendar séries{mode === 'some' ? ` (base: ${validBasis.length})` : ''}<ArrowRight aria-hidden="true" className="size-5" /></>
+              )}
             </button>
           </div>
         </div>

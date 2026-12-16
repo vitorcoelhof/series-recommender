@@ -22,7 +22,7 @@ export function BasisPicker({ mode, onModeChange, watched, selected, onToggle }:
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-950 border border-zinc-800 rounded-xl">
+      <div className="grid grid-cols-2 gap-2 p-1 bg-bg border border-border rounded-md">
         {options.map((o) => (
           <button
             key={o.id}
@@ -30,17 +30,17 @@ export function BasisPicker({ mode, onModeChange, watched, selected, onToggle }:
             onClick={() => onModeChange(o.id)}
             aria-pressed={mode === o.id}
             className={`rounded-lg px-3 py-2.5 text-left transition
-              ${mode === o.id ? 'bg-emerald-400/15 ring-1 ring-emerald-400 text-white' : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900'}`}
+              ${mode === o.id ? 'bg-accent-soft ring-1 ring-accent text-text-primary' : 'text-text-muted hover:text-text-secondary hover:bg-surface'}`}
           >
             <span className="block text-sm font-medium">{o.label}</span>
-            <span className="block text-[11px] text-zinc-500 leading-tight mt-0.5">{o.hint}</span>
+            <span className="block text-xs text-text-muted leading-tight mt-0.5">{o.hint}</span>
           </button>
         ))}
       </div>
 
       {mode === 'some' && (
         <div className="space-y-2">
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm text-text-muted" aria-live="polite">
             {selected.length === 0
               ? 'Toque nas séries que devem guiar a recomendação:'
               : `${selected.length} selecionada${selected.length !== 1 ? 's' : ''}`}
@@ -54,10 +54,10 @@ export function BasisPicker({ mode, onModeChange, watched, selected, onToggle }:
                   type="button"
                   onClick={() => onToggle(w.id)}
                   aria-pressed={on}
-                  className={`flex items-center gap-2 rounded-full border pl-1 pr-3 py-1 text-xs transition
-                    ${on ? 'border-emerald-400 bg-emerald-400/15 text-white' : 'border-zinc-700 text-zinc-400 hover:border-zinc-500'}`}
+                  className={`flex items-center gap-2 rounded-full border pl-1 pr-3 py-1 min-h-9 text-xs transition
+                    ${on ? 'border-accent bg-accent-soft text-text-primary' : 'border-border-strong text-text-muted hover:border-zinc-500 hover:text-text-secondary'}`}
                 >
-                  <Poster src={w.poster} title={w.title} className="w-6 h-6 rounded-full text-[9px]" />
+                  <Poster src={w.poster} title={w.title} decorative className="size-6 rounded-full text-[9px]" />
                   {w.title}
                 </button>
               )
