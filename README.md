@@ -1,74 +1,74 @@
 # Series Recommender
 
-Descubra sua próxima série ou filme favorito com base no que você já assistiu.
+Descubra a próxima série pra maratonar — **só entre as que estão nos streamings que você assina**.
 
-Cole sua lista, marque seus favoritos e receba 5 sugestões de séries + 5 filmes personalizados — com poster, avaliação e onde assistir no Brasil.
+## Como funciona
 
-## Screenshots
+1. **Seus streamings** — marque o que você tem (Netflix, Prime Video, HBO Max, Disney+, Apple TV, Paramount+, Globoplay, Crunchyroll, Pluto TV).
+2. **Séries que você já viu** — busque com autocomplete (título em português ou original) ou cole uma lista inteira de uma vez.
+3. **Base da recomendação** — use **todas** as séries que já viu, ou **só algumas** que estão no clima do momento.
+4. **Recomendar** — a IA sugere candidatas, o app confere no JustWatch onde cada uma está no Brasil e mostra apenas as disponíveis nos seus streamings.
 
-![Seleção de favoritos](docs/screenshot-step1.png)
+Nos resultados dá pra marcar **"Já assisti"** (vai pra sua lista) ou **"Não curti"** (não volta mais), e pedir **mais sugestões** sem repetir.
 
-![Resultados com streaming](docs/screenshot-results.png)
+**🔔 Novidades na sua lista** — ao abrir o app, ele confere no JustWatch as séries da sua lista e avisa
+quando sai temporada nova ("Temporada 3 disponível") ou quando tem estreia marcada ("Temporada 2 estreia 18/dez — em 2 dias").
+O "Ok" dispensa o aviso; quando a estreia anunciada chega, ele avisa de novo que está disponível.
 
-## Funcionalidades
+**Onde fica salvo**
+- `/` — no navegador de cada visitante (localStorage), sem login.
+- `/vitor` — na nuvem (Upstash Redis), igual em qualquer aparelho. Qualquer um vê; **editar exige o PIN** (`EDIT_PIN`).
+  Sem PIN, as mudanças ficam só no navegador com um aviso "mudanças não salvas na nuvem" até você digitar o PIN.
 
-- **Seleção opcional de favoritos** — marque até 10 séries que mais gostou para afinar as recomendações
-- **5 séries + 5 filmes** recomendados por IA com base no seu gosto
-- **Poster e metadados** de cada recomendação via OMDb (rating, ano, gêneros)
-- **Disponibilidade em streaming no Brasil** via JustWatch (Netflix, HBO Max, Apple TV, etc.)
-- **Página personalizada** (`/vitor`) com lista pré-carregada
+## Arquitetura
+
+```
+Navegador (localStorage: streamings, séries vistas, base, descartadas)
+   │
+   ├─ GET /api/search?q=      → JustWatch (autocomplete)
+   ├─ importListAction(texto) → JustWatch (resolve cada linha)
+   └─ recommendAction(...)
+         1. Groq (gpt-oss-120b) gera ~15 candidatas (título original + ano + motivo)
+         2. JustWatch resolve cada uma (título BR, poster, IMDb, gêneros, onde assistir)
+         3. Filtra: precisa estar nos seus streamings e não pode ser algo já visto
+         4. Se sobrarem poucas, faz uma 2ª rodada excluindo as já tentadas
+   checkSeasonsAction(ids)   → JustWatch (temporadas lançadas + estreias futuras, em lote)
+   /api/profile/vitor        → GET lista | POST valida PIN | PUT salva (com PIN)
+```
+
+- `src/lib/justwatch.ts` — busca + matching de título (similaridade por bigramas, desempate por ano)
+- `src/lib/providers.ts` — streamings e mapeamento dos pacotes do JustWatch
+- `src/lib/llm.ts` — prompt e parsing do Groq
+- `src/lib/recommender.ts` — pipeline de recomendação
+- `src/components/` — UI (RecommenderApp, ProviderPicker, WatchedShows, BasisPicker, ResultCard)
 
 ## Stack
 
-- [Next.js 16](https://nextjs.org/) — App Router + Server Actions
-- [Tailwind CSS](https://tailwindcss.com/) — estilização
-- [Groq](https://console.groq.com/) (Llama 3.3 70B) — geração de recomendações por IA
-- [OMDb API](https://www.omdbapi.com/) — dados de séries e filmes (poster, rating, gênero)
-- [JustWatch GraphQL API](https://www.justwatch.com/) — disponibilidade em streaming no Brasil
-
-## Como usar
-
-1. Cole sua lista de séries (numeradas ou não, uma por linha)
-2. Marque seus favoritos entre os já assistidos *(opcional, até 10)*
-3. Clique em **Ver recomendações** e aguarde alguns segundos
-4. Receba 5 séries e 5 filmes personalizados com onde assistir no Brasil
+Next.js 16 (App Router + Server Actions) · Tailwind CSS 4 · Groq · JustWatch GraphQL (sem chave)
 
 ## Setup local
 
-### Pré-requisitos
-
-- Node.js 18+
-- Chave da [OMDb API](https://www.omdbapi.com/apikey.aspx) (gratuita)
-- Chave da [Groq API](https://console.groq.com/) (gratuita, 14.400 req/dia)
-
-### Instalação
-
 ```bash
-git clone https://github.com/vitorcoelhof/series-recommender.git
-cd series-recommender
 npm install
-```
-
-### Variáveis de ambiente
-
-Crie um arquivo `.env.local` na raiz do projeto:
-
-```env
-OMDB_API_KEY=sua_chave_aqui
-GROQ_API_KEY=sua_chave_aqui
-```
-
-### Rodando localmente
-
-```bash
+cp .env.example .env.local   # preencha GROQ_API_KEY (https://console.groq.com/)
 npm run dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000)
+## Deploy (Vercel)
 
-## Deploy
+Push na `main` = deploy de produção (integração GitHub da Vercel).
 
-O projeto está configurado para deploy na [Vercel](https://vercel.com/). Após conectar o repositório, adicione as variáveis de ambiente `OMDB_API_KEY` e `GROQ_API_KEY` em **Settings → Environment Variables**.
+Variáveis de ambiente (**Settings → Environment Variables**):
+
+| Variável | Pra quê |
+|---|---|
+| `GROQ_API_KEY` | IA das recomendações |
+| `GROQ_MODEL` | opcional (default `openai/gpt-oss-120b`) |
+| `EDIT_PIN` | PIN pra editar a lista da `/vitor` (use algo longo) |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | criadas automaticamente ao conectar um banco **Upstash Redis** em **Storage** |
+
+Sem o Redis, a `/vitor` funciona salvando só no navegador. A `OMDB_API_KEY` não é mais usada.
+Em dev sem Redis, os dados vão pra `.data/kv.json`.
 
 ## Testes
 

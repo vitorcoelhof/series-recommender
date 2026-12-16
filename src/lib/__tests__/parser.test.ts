@@ -30,3 +30,9 @@ describe('parseSeriesList', () => {
     expect(parseSeriesList('')).toEqual([])
   })
 })
+
+describe('parseSeriesList (marcadores)', () => {
+  it('aceita "- ", "• " e "1) "', () => {
+    expect(parseSeriesList('- Dark\n• Lost\n3) Fargo')).toEqual(['Dark', 'Lost', 'Fargo'])
+  })
+})

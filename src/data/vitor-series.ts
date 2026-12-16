@@ -1,3 +1,5 @@
+// Títulos originais (em inglês) evitam ambiguidade na busca do JustWatch
+// (ex.: "O Justiceiro" no Brasil também é o nome de Knight Rider).
 export const VITOR_SERIES = `Breaking Bad
 Prison Break
 Chernobyl
@@ -5,38 +7,38 @@ Game Of Thrones
 Sherlock
 Better Call Saul
 The Office
-Dexter: Ressureição
+Dexter: Resurrection
 Fargo
 Friends
 Succession
 Narcos
 Peaky Blinders
 Ozark
-Dr House
+House
 Dexter
 House of Cards
-Pinguim
+The Penguin
 Homeland
-Mr Robot
+Mr. Robot
 Yellowstone
 Stranger Things
-Demolidor
+Marvel's Daredevil
 Suits
-How to get away with murder
-The walking dead
-The handmaid's tale
-Blacklist
-O justiceiro
+How to Get Away with Murder
+The Walking Dead
+The Handmaid's Tale
+The Blacklist
+Marvel's The Punisher
 Mindhunter
-La Casa de Papel
-O Atirador
+Money Heist
+Shooter
 His & Hers
-All her fault
+All Her Fault
 Billions
-How I Met your mother
+How I Met Your Mother
 The Last of Us
 The Mentalist
 Lupin
 Senna
-Dexter: Pecado Original
+Dexter: Original Sin
 1923`

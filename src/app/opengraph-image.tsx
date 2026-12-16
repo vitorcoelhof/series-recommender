@@ -83,12 +83,12 @@ export default function Image() {
             marginBottom: '48px',
           }}
         >
-          Descubra séries e filmes personalizados com base no que você já assistiu
+          Séries que combinam com você — e que estão nos seus streamings
         </div>
 
         {/* Badges */}
         <div style={{ display: 'flex', gap: '16px' }}>
-          {['📺 5 Séries', '🎞️ 5 Filmes', '🌐 Streaming no Brasil'].map((label) => (
+          {['📺 Sua lista', '✅ Seus streamings', '🇧🇷 Catálogo Brasil'].map((label) => (
             <div
               key={label}
               style={{

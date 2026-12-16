@@ -14,16 +14,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Series Recommender",
-  description: "Descubra séries e filmes personalizados com base no que você já assistiu. Receba 5 sugestões de séries + 5 filmes com streaming disponível no Brasil.",
+  description: "Marque seus streamings, liste o que já assistiu e receba séries que estão disponíveis pra você no Brasil.",
   openGraph: {
     title: "Series Recommender",
-    description: "Descubra séries e filmes personalizados com base no que você já assistiu.",
+    description: "Recomendações de séries filtradas pelos streamings que você assina.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Series Recommender",
-    description: "Descubra séries e filmes personalizados com base no que você já assistiu.",
+    description: "Recomendações de séries filtradas pelos streamings que você assina.",
   },
 };
 
