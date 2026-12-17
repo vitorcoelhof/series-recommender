@@ -172,7 +172,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
   }
 
   return (
-    <main className="min-h-screen px-4 md:px-6 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-6 pb-36">
+    <main className="min-h-screen px-4 md:px-6 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-6 pb-[calc(var(--cta-h)+env(safe-area-inset-bottom)+1.5rem)]">
       <header className="text-center space-y-2 mb-6">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">O que eu vejo agora?</h1>
         <p className="text-text-muted text-sm sm:text-base">
@@ -266,8 +266,8 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
 
       {/* CTA fixo */}
       {ready && (
-        <div className="pointer-events-none fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] px-4">
-          <div className="pointer-events-auto max-w-4xl mx-auto">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/90 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-4xl mx-auto">
             <button
               type="button"
               disabled={!!blocker || loading}
