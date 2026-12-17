@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CircleAlert, Loader2, Tv } from 'lucide-react'
 import { recommendAction } from '@/app/actions/recommend'
 import { checkSeasonsAction } from '@/app/actions/seasons'
+import { useOngoingShows } from '@/hooks/useOngoingShows'
 import { useProfile } from '@/hooks/useProfile'
 import type { Recommendation } from '@/lib/recommender'
 import { baselineFor, computeAlerts, type SeasonAlert, type SeasonInfo } from '@/lib/seasons'
 import type { WatchedShow } from '@/lib/types'
 import { BasisPicker } from './BasisPicker'
+import { OngoingShows } from './OngoingShows'
 import { SeasonAlerts } from './SeasonAlerts'
 import { SyncBar } from './SyncBar'
 import { ProviderPicker } from './ProviderPicker'
@@ -78,6 +80,8 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
       ),
     }))
   }, [canPersist, status, watched, seasonInfo, update])
+
+  const ongoing = useOngoingShows(watched, ready && !seeding)
 
   const alerts = useMemo(() => computeAlerts(watched, seasonInfo), [watched, seasonInfo])
 
@@ -168,7 +172,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
   }
 
   return (
-    <main className="min-h-screen px-4 md:px-6 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-6 pb-36">
+    <main className="min-h-screen px-4 md:px-6 pt-8 sm:pt-12 max-w-4xl mx-auto space-y-6 pb-[calc(var(--cta-h)+env(safe-area-inset-bottom)+1.5rem)]">
       <header className="text-center space-y-2 mb-6">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">O que eu vejo agora?</h1>
         <p className="text-text-muted text-sm sm:text-base">
@@ -184,6 +188,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
             <SyncBar status={status} unlocked={unlocked} onUnlock={unlock} onLock={lock} onRetry={retry} />
           )}
           <SeasonAlerts alerts={alerts} myProviders={providers} onAck={ackAlert} />
+          <OngoingShows watched={watched} infos={ongoing.infos} pending={ongoing.pending} error={ongoing.error} onRetry={ongoing.retry} />
 
           <Section n={1} title="Seus streamings" aside={providers.length ? `${providers.length} marcado${providers.length !== 1 ? 's' : ''}` : null}>
             <ProviderPicker selected={providers} onToggle={(id) => update((p) => ({ ...p, providers: toggle(p.providers, id) }))} />
@@ -261,8 +266,8 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
 
       {/* CTA fixo */}
       {ready && (
-        <div className="pointer-events-none fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] px-4">
-          <div className="pointer-events-auto max-w-4xl mx-auto">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/90 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-4xl mx-auto">
             <button
               type="button"
               disabled={!!blocker || loading}

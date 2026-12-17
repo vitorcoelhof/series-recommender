@@ -69,3 +69,7 @@ dialog[open] {
 @media (prefers-reduced-motion: reduce) {
   dialog[open] { animation: none; }
 }
+
+/* altura da barra fixa do CTA: usada no padding do <main> e no scroll-padding */
+:root { --cta-h: 5rem; }
+html { scroll-padding-bottom: calc(var(--cta-h) + env(safe-area-inset-bottom)); }

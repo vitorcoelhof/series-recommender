@@ -10,6 +10,8 @@ export interface SeasonInfo {
   upcoming: { season: number; date: string; providers: string[] } | null
   /** Streamings (ids de PROVIDERS) onde a série está hoje */
   providers: string[]
+  /** id do IMDb (para cruzar com o TVmaze), quando o JustWatch tem */
+  imdbId?: string
 }
 
 const FRAGMENT = `
@@ -17,6 +19,7 @@ const FRAGMENT = `
     totalSeasonCount
     content(country: BR, language: "pt-BR") {
       upcomingReleases { releaseDate package { shortName } }
+      externalIds { imdbId }
     }
     seasons {
       content(country: BR, language: "pt-BR") {
@@ -75,7 +78,13 @@ export function parseSeasonNode(node: any, today: string): SeasonInfo | null {
     .map((o) => o.package?.shortName)
     .filter((x): x is string => !!x)
 
-  return { released, upcoming, providers: packagesToProviders(offers) }
+  const imdbId: unknown = node.content?.externalIds?.imdbId
+  return {
+    released,
+    upcoming,
+    providers: packagesToProviders(offers),
+    ...(typeof imdbId === 'string' && /^tt\d+$/.test(imdbId) ? { imdbId } : {}),
+  }
 }
 
 /** Busca info de temporadas para vários ids do JustWatch (em lotes, com alias no GraphQL). */
