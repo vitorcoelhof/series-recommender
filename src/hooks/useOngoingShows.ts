@@ -85,7 +85,10 @@ export function useOngoingShows(watched: WatchedShow[], enabled: boolean): Ongoi
       for (let i = 0; i < missing.length; i += ONGOING_BATCH) {
         const batch = missing.slice(i, i + ONGOING_BATCH)
         try {
-          const result = await checkOngoingAction(batch)
+          const returned = await checkOngoingAction(batch)
+          // Id que o servidor não devolveu vira "sem informação" (tenta de novo em 12h)
+          const result: Record<string, OngoingInfo> = {}
+          for (const id of batch) result[id] = returned[id] ?? UNKNOWN
           const at = Date.now()
           const next = readCache()
           for (const [id, info] of Object.entries(result)) next[id] = { info, at }

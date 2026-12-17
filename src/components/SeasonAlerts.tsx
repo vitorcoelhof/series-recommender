@@ -34,7 +34,7 @@ export function SeasonAlerts({ alerts, myProviders, onAck }: Props) {
             <li key={`${a.kind}:${a.show.id}`} className="min-w-0 flex items-center gap-3 bg-surface/80 border border-border rounded-md p-2.5">
               <Poster src={a.show.poster} title={a.show.title} decorative className="w-10 h-[60px] rounded flex-shrink-0 text-xs" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-text-primary font-medium truncate">{a.show.title}</p>
+                <p className="text-sm text-text-primary font-medium line-clamp-2 break-words" title={a.show.title}>{a.show.title}</p>
                 <p className={`text-xs ${a.kind === 'new' ? 'text-accent' : 'text-warning'}`}>{message(a)}</p>
                 {providers.length > 0 && (
                   <div className="flex gap-1 mt-1">
