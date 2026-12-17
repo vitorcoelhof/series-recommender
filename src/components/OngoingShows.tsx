@@ -141,7 +141,7 @@ export function OngoingShows({ watched, infos, pending, error, onRetry }: Props)
               <li key={show.id} className="min-w-0 flex items-center gap-3 bg-surface/80 border border-border rounded-md p-2.5">
                 <Poster src={show.poster} title={show.title} decorative className="w-12 aspect-[2/3] rounded flex-shrink-0 text-xs object-cover" />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-sm text-text-primary font-medium truncate">{show.title}</p>
+                  <p className="text-sm text-text-primary font-medium line-clamp-2 break-words" title={show.title}>{show.title}</p>
                   <p className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}>
                     <Icon aria-hidden="true" className="size-3.5" />
                     {badge.label}
