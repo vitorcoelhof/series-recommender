@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CircleAlert, Loader2, Tv } from 'lucide-react'
 import { recommendAction } from '@/app/actions/recommend'
 import { checkSeasonsAction } from '@/app/actions/seasons'
+import { useOngoingShows } from '@/hooks/useOngoingShows'
 import { useProfile } from '@/hooks/useProfile'
 import type { Recommendation } from '@/lib/recommender'
 import { baselineFor, computeAlerts, type SeasonAlert, type SeasonInfo } from '@/lib/seasons'
 import type { WatchedShow } from '@/lib/types'
 import { BasisPicker } from './BasisPicker'
+import { OngoingShows } from './OngoingShows'
 import { SeasonAlerts } from './SeasonAlerts'
 import { SyncBar } from './SyncBar'
 import { ProviderPicker } from './ProviderPicker'
@@ -78,6 +80,8 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
       ),
     }))
   }, [canPersist, status, watched, seasonInfo, update])
+
+  const ongoing = useOngoingShows(watched, ready && !seeding)
 
   const alerts = useMemo(() => computeAlerts(watched, seasonInfo), [watched, seasonInfo])
 
@@ -184,6 +188,7 @@ export function RecommenderApp({ profileSlug = null, seedList }: { profileSlug?:
             <SyncBar status={status} unlocked={unlocked} onUnlock={unlock} onLock={lock} onRetry={retry} />
           )}
           <SeasonAlerts alerts={alerts} myProviders={providers} onAck={ackAlert} />
+          <OngoingShows watched={watched} infos={ongoing.infos} pending={ongoing.pending} error={ongoing.error} onRetry={ongoing.retry} />
 
           <Section n={1} title="Seus streamings" aside={providers.length ? `${providers.length} marcado${providers.length !== 1 ? 's' : ''}` : null}>
             <ProviderPicker selected={providers} onToggle={(id) => update((p) => ({ ...p, providers: toggle(p.providers, id) }))} />
